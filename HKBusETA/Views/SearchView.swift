@@ -33,7 +33,22 @@ struct SearchView: View {
             }
             .background(DesignTokens.background)
             .navigationTitle(L10n.t("search.title"))
-            .transitRegionSubtitle()
+            .navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(TransportFilter.allCases) { scope in
+                            Button { filter = scope } label: {
+                                Text(scope.title(language)).font(.subheadline.bold())
+                                    .padding(.horizontal, 16).frame(minHeight: 44)
+                                    .foregroundStyle(filter == scope ? Color.white : Color.primary)
+                                    .background(filter == scope ? DesignTokens.ink : DesignTokens.surface, in: Capsule())
+                            }
+                            .accessibilityAddTraits(filter == scope ? .isSelected : [])
+                        }
+                    }.padding(.horizontal, 16).padding(.vertical, 8)
+                }.background(.regularMaterial)
+            }
             .toolbar { TransitAppToolbar() }
             .navigationDestination(for: RouteDetailTarget.self) { target in
                 RouteDetailView(routeKey: target.routeKey)
@@ -74,11 +89,6 @@ struct SearchView: View {
             }
         }
         .searchable(text: $query, prompt: Text(L10n.t("search.placeholder")))
-        .searchScopes($filter, activation: .onSearchPresentation) {
-            ForEach(TransportFilter.allCases) { scope in
-                Text(scope.title(language)).tag(scope)
-            }
-        }
         .task(id: request) { await performSearch(request) }
     }
 

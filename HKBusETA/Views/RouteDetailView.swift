@@ -17,7 +17,7 @@ struct RouteDetailView: View {
                     let layout = sideBySide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
                     layout {
                         if !typeSize.isAccessibilitySize {
-                            TransitMapPanel(height: sideBySide ? nil : min(max(geometry.size.height * 0.32, 120), 280),
+                            TransitMapPanel(height: sideBySide ? nil : min(max(geometry.size.height * 0.40, 140), 350),
                                             title: L10n.t("route.map")) {
                                 map(entry, points: points)
                             }

@@ -6,6 +6,7 @@ enum DesignTokens {
     // MARK: Colors
 
     /// Original Warm Coral. Operator route colors remain independent.
+    static let ink = Color(red: 0.035, green: 0.115, blue: 0.17)
     static let accent = TransitBrand.coral
     /// The brand hue adjusted for readable text and filled native actions.
     static let action = Color(uiColor: UIColor { traits in

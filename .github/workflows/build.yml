@@ -10,6 +10,10 @@ on:
         description: 'Build a preview IPA without the full compatibility matrix'
         type: boolean
         default: false
+      compare_dashboard:
+        description: 'Capture this dashboard and the previous build on iPhone'
+        type: boolean
+        default: false
       native_ui_preview:
         description: 'Verify native circular controls and capture iOS 26 UI evidence'
         type: boolean
@@ -24,6 +28,38 @@ env:
   LIVE_ACTIVITY_DEVELOPMENT_SERVER_URL: ${{ vars.LIVE_ACTIVITY_DEVELOPMENT_SERVER_URL }}
 
 jobs:
+  dashboard-screens:
+    if: ${{ inputs.compare_dashboard }}
+    runs-on: macos-26
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [previous, current]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.revision == 'previous' && '8eb2a6390ced276785a2051b3e9d422bb412a7fe' || github.sha }}
+          persist-credentials: false
+      - name: Build and capture iPhone screens
+        run: |
+          xcodebuild build -project HKBusETA.xcodeproj -scheme HKBusETA -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/BusDerived" CODE_SIGNING_ALLOWED=NO
+          bash scripts/prepare_simulator.sh phone
+          source scripts/snapshot_helpers.sh
+          device=$(cat "$RUNNER_TEMP/bus-simulator-id")
+          mkdir -p "$RUNNER_TEMP/dashboard"
+          xcrun simctl ui "$device" appearance light
+          for screen in home empty search saved nearby route eta; do
+            capture_transit_screen "$device" "$screen" "$RUNNER_TEMP/dashboard/$screen.png" --snapshot-language zhHans
+          done
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: dashboard-${{ matrix.revision }}
+          path: ${{ runner.temp }}/dashboard
+
   push-service:
     name: Live Activity push service
     if: ${{ !inputs.preview_only }}

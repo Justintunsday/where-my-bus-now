@@ -34,7 +34,10 @@ struct RouteDepartureBoard: View {
                             .accessibilityLabel("\(L10n.t("eta.currentStop")) \(target.stopName)")
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     primary(state: state, at: context.date)
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                        .frame(maxWidth: .infinity, alignment: .center).padding(20)
+                        .overlay(alignment: .leading) {
+                            Capsule().fill(theme.accent).frame(width: 6)
+                        }
                         .background(theme.accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 16))
                 }
                 if !state.message.isEmpty, state.status != .scheduled {
@@ -66,7 +69,7 @@ struct RouteDepartureBoard: View {
         } else if session.updatedAt == nil && session.error == nil {
             ArrivalLoadingState()
         } else if let minutes = state.remainingMinutes(at: date) {
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .center, spacing: 6) {
                 Text(L10n.t("arrival.next")).font(.caption).foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     DepartureMinuteDigits(minutes: minutes)

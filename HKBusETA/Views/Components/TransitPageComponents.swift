@@ -38,11 +38,6 @@ extension View {
         padding(.vertical, 4).frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    func transitCardRow() -> some View {
-        listRowBackground(DesignTokens.surface)
-            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
-    }
-
     func transitReadableWidth() -> some View {
         frame(maxWidth: DesignTokens.Layout.readableWidth)
             .frame(maxWidth: .infinity)

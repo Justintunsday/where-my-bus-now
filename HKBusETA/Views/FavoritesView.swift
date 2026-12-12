@@ -74,8 +74,27 @@ struct FavoritesView: View {
         if typeSize.isAccessibilitySize {
             picker.pickerStyle(.menu).controlSize(.large).frame(minHeight: 44)
         } else {
-            picker.pickerStyle(.segmented)
+            HStack(spacing: 10) {
+                category(false, "favorites.routes", "bus.fill", app.bookmarks.allFavoriteRoutes.count)
+                category(true, "favorites.stops", "mappin.circle.fill", app.bookmarks.allFavoriteStops.count)
+            }
         }
+    }
+
+    private func category(_ stops: Bool, _ key: String, _ symbol: String, _ count: Int) -> some View {
+        Button { showsStops = stops } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Image(systemName: symbol)
+                    Spacer()
+                    Text(count, format: .number).font(.title2.bold())
+                }
+                Text(L10n.t(key)).font(.subheadline.bold())
+            }
+            .padding(14).foregroundStyle(showsStops == stops ? Color.white : Color.primary)
+            .background(showsStops == stops ? DesignTokens.ink : DesignTokens.surface,
+                        in: RoundedRectangle(cornerRadius: 18))
+        }.buttonStyle(.plain).accessibilityAddTraits(showsStops == stops ? .isSelected : [])
     }
 
     private var picker: some View {
