@@ -35,10 +35,7 @@ struct RouteDepartureBoard: View {
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     primary(state: state, at: context.date)
                         .frame(maxWidth: .infinity, alignment: .center).padding(20)
-                        .overlay(alignment: .leading) {
-                            Capsule().fill(theme.accent).frame(width: 6)
-                        }
-                        .background(theme.accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 16))
+                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 16))
                 }
                 if !state.message.isEmpty, state.status != .scheduled {
                     Text(state.message).font(.caption).foregroundStyle(.secondary)

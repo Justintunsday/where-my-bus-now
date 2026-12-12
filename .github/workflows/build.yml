@@ -39,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ matrix.revision == 'previous' && '8eb2a6390ced276785a2051b3e9d422bb412a7fe' || github.sha }}
+          ref: ${{ matrix.revision == 'previous' && 'ac28f5f97de4881ba10cfeeecb147ccf57c0378f' || github.sha }}
           persist-credentials: false
       - name: Build and capture iPhone screens
         run: |
@@ -51,9 +51,11 @@ jobs:
           device=$(cat "$RUNNER_TEMP/bus-simulator-id")
           mkdir -p "$RUNNER_TEMP/dashboard"
           xcrun simctl ui "$device" appearance light
-          for screen in home empty search saved nearby route eta; do
+          for screen in home empty search saved nearby route eta stop settings region; do
             capture_transit_screen "$device" "$screen" "$RUNNER_TEMP/dashboard/$screen.png" --snapshot-language zhHans
           done
+          xcrun simctl ui "$device" appearance dark
+          capture_transit_screen "$device" home "$RUNNER_TEMP/dashboard/home-dark.png" --snapshot-language zhHans
       - uses: actions/upload-artifact@v5
         if: always()
         with:

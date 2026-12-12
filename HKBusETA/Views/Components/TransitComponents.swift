@@ -56,9 +56,10 @@ struct RouteIdentityHeader: View {
                 if entry.isSpecialTrip { Text(L10n.t("route.special")).font(.caption) }
             }
             VStack(alignment: .leading, spacing: 4) {
-                Label(entry.orig.name(L10n.language), systemImage: "circle").font(.subheadline).foregroundStyle(.secondary)
-                Label(entry.dest.name(L10n.language), systemImage: "arrow.down.circle.fill").font(.title2.bold())
+                Text(L10n.t("route.to")).font(.caption).foregroundStyle(.secondary)
+                Text(entry.dest.name(L10n.language)).font(.title2.bold())
                     .fixedSize(horizontal: false, vertical: true)
+                Text(entry.orig.name(L10n.language)).font(.subheadline).foregroundStyle(.secondary)
             }
             if let stopName {
                 Label(stopName, systemImage: "mappin.circle.fill")
@@ -173,10 +174,6 @@ struct TransitPrimaryStyle: ViewModifier {
 extension View {
     func transitPrimaryAction() -> some View { modifier(TransitPrimaryStyle()) }
     func transitListSurface() -> some View {
-        scrollContentBackground(.hidden)
-            .listSectionSpacing(16)
-            .environment(\.defaultMinListRowHeight, 50)
-            .background(LinearGradient(colors: [DesignTokens.action.opacity(0.10), DesignTokens.background],
-                                       startPoint: .topLeading, endPoint: .center).ignoresSafeArea())
+        scrollContentBackground(.hidden).background(DesignTokens.background)
     }
 }

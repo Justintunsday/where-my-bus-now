@@ -35,10 +35,11 @@ struct FavoritesView: View {
             .background(DesignTokens.background)
             .transitReadableWidth()
             .navigationTitle(L10n.t("favorites.title"))
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(.large)
             .safeAreaInset(edge: .top, spacing: 0) {
                 kindPicker.frame(maxWidth: 480).padding(.horizontal).padding(.vertical, 10)
-                    .frame(maxWidth: .infinity).background(.regularMaterial)
+                    .frame(maxWidth: .infinity)
+                    .background(.bar)
                     .accessibilityIdentifier("saved.kind")
             }
             .transitRegionSubtitle()
@@ -74,33 +75,14 @@ struct FavoritesView: View {
         if typeSize.isAccessibilitySize {
             picker.pickerStyle(.menu).controlSize(.large).frame(minHeight: 44)
         } else {
-            HStack(spacing: 10) {
-                category(false, "favorites.routes", "bus.fill", app.bookmarks.allFavoriteRoutes.count)
-                category(true, "favorites.stops", "mappin.circle.fill", app.bookmarks.allFavoriteStops.count)
-            }
+            picker.pickerStyle(.segmented)
         }
-    }
-
-    private func category(_ stops: Bool, _ key: String, _ symbol: String, _ count: Int) -> some View {
-        Button { showsStops = stops } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: symbol)
-                    Spacer()
-                    Text(count, format: .number).font(.title2.bold())
-                }
-                Text(L10n.t(key)).font(.subheadline.bold())
-            }
-            .padding(14).foregroundStyle(showsStops == stops ? Color.white : Color.primary)
-            .background(showsStops == stops ? DesignTokens.ink : DesignTokens.surface,
-                        in: RoundedRectangle(cornerRadius: 18))
-        }.buttonStyle(.plain).accessibilityAddTraits(showsStops == stops ? .isSelected : [])
     }
 
     private var picker: some View {
         Picker(L10n.t("favorites.title"), selection: $showsStops) {
-            Text(L10n.t("favorites.routes")).tag(false)
-            Text(L10n.t("favorites.stops")).tag(true)
+            Text("\(L10n.t("favorites.routes"))  \(app.bookmarks.allFavoriteRoutes.count)").tag(false)
+            Text("\(L10n.t("favorites.stops"))  \(app.bookmarks.allFavoriteStops.count)").tag(true)
         }
     }
 

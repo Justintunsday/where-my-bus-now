@@ -33,22 +33,7 @@ struct SearchView: View {
             }
             .background(DesignTokens.background)
             .navigationTitle(L10n.t("search.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(TransportFilter.allCases) { scope in
-                            Button { filter = scope } label: {
-                                Text(scope.title(language)).font(.subheadline.bold())
-                                    .padding(.horizontal, 16).frame(minHeight: 44)
-                                    .foregroundStyle(filter == scope ? Color.white : Color.primary)
-                                    .background(filter == scope ? DesignTokens.ink : DesignTokens.surface, in: Capsule())
-                            }
-                            .accessibilityAddTraits(filter == scope ? .isSelected : [])
-                        }
-                    }.padding(.horizontal, 16).padding(.vertical, 8)
-                }.background(.regularMaterial)
-            }
+            .transitRegionSubtitle()
             .toolbar { TransitAppToolbar() }
             .navigationDestination(for: RouteDetailTarget.self) { target in
                 RouteDetailView(routeKey: target.routeKey)
@@ -89,6 +74,11 @@ struct SearchView: View {
             }
         }
         .searchable(text: $query, prompt: Text(L10n.t("search.placeholder")))
+        .searchScopes($filter, activation: .onSearchPresentation) {
+            ForEach(TransportFilter.allCases) { scope in
+                Text(scope.title(language)).tag(scope)
+            }
+        }
         .task(id: request) { await performSearch(request) }
     }
 
@@ -313,8 +303,8 @@ struct RouteResultRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            RouteBadge(route: entry.route, entry: entry).frame(minWidth: 62)
-            VStack(alignment: .leading, spacing: 6) {
+            RouteBadge(route: entry.route, entry: entry)
+            VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text("\(L10n.t("route.to")) \(entry.dest.name(language))")
                         .font(.body)
@@ -345,10 +335,8 @@ struct StopRowView: View {
     var distance: String?
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "mappin.circle.fill").font(.title2).foregroundStyle(DesignTokens.action)
-            Text(L10n.language.isChinese ? L10n.display(item.nameZh) : item.nameEn).font(.headline)
-            Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(L10n.language.isChinese ? L10n.display(item.nameZh) : item.nameEn)
             if let distance {
                 Text(distance)
                     .font(.caption)

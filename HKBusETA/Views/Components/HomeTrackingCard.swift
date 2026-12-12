@@ -45,10 +45,6 @@ struct HomeTrackingCard: View {
                 .accessibilityIdentifier("home.tracking.menu")
             }
         }
-        .padding(.leading, 12)
-        .overlay(alignment: .leading) {
-            Capsule().fill(target.resolvedTheme.identity).frame(width: 4)
-        }
         .transitDepartureContent()
         .environment(\.routeTheme, target.resolvedTheme)
         .environment(\.timeZone, target.timeZone)

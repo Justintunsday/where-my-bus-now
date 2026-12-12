@@ -8,10 +8,10 @@ enum TransitTab: String, CaseIterable, Identifiable {
     }
     var symbol: String {
         switch self {
-        case .today: "square.grid.2x2.fill"
+        case .today: "bus.fill"
         case .search: "magnifyingglass"
         case .nearby: "map"
-        case .saved: "bookmark.fill"
+        case .saved: "star"
         }
     }
 }
@@ -26,16 +26,7 @@ struct RootView: View {
     var body: some View {
         @Bindable var app = app
         Group {
-            if sizeClass == .compact {
-                TabView(selection: $tab) {
-                    ForEach(TransitTab.allCases) { item in
-                        destination(item).toolbar(.hidden, for: .tabBar).tag(item)
-                    }
-                }
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    TransitDock(selection: $tab)
-                }
-            } else if #available(iOS 18.0, *) {
+            if #available(iOS 18.0, *) {
                 adaptiveTabs.modifier(TransitTabBarBehavior())
             } else if sizeClass == .regular {
                 NavigationSplitView {
@@ -131,34 +122,6 @@ struct RootView: View {
         case .nearby: NearbyView().id(app.region.id)
         case .saved: FavoritesView(openSearch: { self.tab = .search })
         }
-    }
-}
-
-private struct TransitDock: View {
-    @Binding var selection: TransitTab
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: typeSize.isAccessibilitySize ? 2 : 4)
-        LazyVGrid(columns: columns, spacing: 4) {
-            ForEach(TransitTab.allCases) { item in
-                let selected = selection == item
-                Button { selection = item } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: item.symbol).font(.headline)
-                        Text(item.title).font(.caption.bold()).minimumScaleFactor(0.8)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 54)
-                    .foregroundStyle(selected ? Color.black : Color.white)
-                    .background(selected ? Color.mint : Color.clear, in: RoundedRectangle(cornerRadius: 17))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
-        .padding(6).background(DesignTokens.ink, in: RoundedRectangle(cornerRadius: 23))
-        .padding(.horizontal, 14).padding(.vertical, 5)
     }
 }
 

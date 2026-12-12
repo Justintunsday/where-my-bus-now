@@ -69,10 +69,6 @@ struct BoardingTripCard: View {
                 .accessibilityIdentifier("boarding.open")
             }
         }
-        .padding(.leading, 12)
-        .overlay(alignment: .leading) {
-            Capsule().fill(target.resolvedTheme.identity).frame(width: 4)
-        }
         .transitDepartureContent()
         .environment(\.timeZone, target.timeZone)
         .sensoryFeedback(.selection, trigger: expanded)

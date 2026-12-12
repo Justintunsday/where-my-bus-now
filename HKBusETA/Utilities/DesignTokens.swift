@@ -6,13 +6,9 @@ enum DesignTokens {
     // MARK: Colors
 
     /// Original Warm Coral. Operator route colors remain independent.
-    static let ink = Color(red: 0.035, green: 0.115, blue: 0.17)
     static let accent = TransitBrand.coral
     /// The brand hue adjusted for readable text and filled native actions.
-    static let action = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(red: 0.34, green: 0.88, blue: 0.78, alpha: 1)
-            : UIColor(red: 0, green: 0.39, blue: 0.36, alpha: 1)
-    })
+    static let action = RouteTheme.global.accent
     /// Soft accent background for selections and badges.
     static let accentSoft = TransitBrand.softAccent
     /// Text/icon color on top of the accent.
