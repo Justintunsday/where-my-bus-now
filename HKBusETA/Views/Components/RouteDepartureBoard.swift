@@ -24,10 +24,7 @@ struct RouteDepartureBoard: View {
                     if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
                     if fresh { predictionStatus(scheduled: state.status == .scheduled) }
                 }
-                let layout = typeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-                    : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
-                layout {
+                VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("\(L10n.t("route.to")) \(target.destination)")
                             .font(.title3.bold()).fixedSize(horizontal: false, vertical: true)
@@ -37,6 +34,8 @@ struct RouteDepartureBoard: View {
                             .accessibilityLabel("\(L10n.t("eta.currentStop")) \(target.stopName)")
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     primary(state: state, at: context.date)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                        .background(theme.accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 16))
                 }
                 if !state.message.isEmpty, state.status != .scheduled {
                     Text(state.message).font(.caption).foregroundStyle(.secondary)

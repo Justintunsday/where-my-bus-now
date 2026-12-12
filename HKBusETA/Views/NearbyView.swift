@@ -146,8 +146,10 @@ private struct NearbyStopsContent: View {
             let layout = sideBySide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
             layout {
                 if hasMap {
-                    map
-                        .frame(height: sideBySide ? nil : min(max(geometry.size.height * 0.36, 140), 300))
+                    TransitMapPanel(height: sideBySide ? nil : min(max(geometry.size.height * 0.32, 120), 280),
+                                    title: L10n.t("nearby.map")) {
+                        map
+                    }
                         .frame(maxWidth: .infinity, maxHeight: sideBySide ? .infinity : nil)
                 }
                 stopList

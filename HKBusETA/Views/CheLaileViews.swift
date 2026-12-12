@@ -164,8 +164,8 @@ struct MainlandMetroInfoView: View {
     var body: some View {
         List {
             Section {
-                LabeledContent(L10n.t("mainland.metroStart"), value: origin)
-                LabeledContent(L10n.t("mainland.metroEnd"), value: destination)
+                StationBanner(symbol: "tram.fill", title: destination,
+                              detail: L10n.t("mainland.metroStart") + " " + origin)
             }
             if let firstDeparture, !firstDeparture.isEmpty {
                 LabeledContent(L10n.t("mainland.firstDeparture"), value: firstDeparture)

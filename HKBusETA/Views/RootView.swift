@@ -8,10 +8,10 @@ enum TransitTab: String, CaseIterable, Identifiable {
     }
     var symbol: String {
         switch self {
-        case .today: "bus.fill"
+        case .today: "square.grid.2x2.fill"
         case .search: "magnifyingglass"
         case .nearby: "map"
-        case .saved: "star"
+        case .saved: "bookmark.fill"
         }
     }
 }

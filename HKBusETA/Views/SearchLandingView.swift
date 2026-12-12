@@ -5,30 +5,28 @@ struct SearchLandingView: View {
     var body: some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: 8) {
-                    Image(systemName: "point.topleft.down.curvedto.point.bottomright.up")
-                        .font(.largeTitle).foregroundStyle(DesignTokens.accent).accessibilityHidden(true)
-                    Text(L10n.t("search.discoveryTitle")).font(.title2.bold())
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(L10n.t("search.empty.hint")).font(.body).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }.padding(.vertical, 12)
-                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                StationBanner(symbol: "magnifyingglass", title: L10n.t("search.discoveryTitle"),
+                              detail: L10n.t("search.empty.hint"))
             }
             if !app.bookmarks.recentRoutes.isEmpty {
                 Section(L10n.t("search.recent.routes")) {
-                    ForEach(app.bookmarks.recentRoutes.prefix(12)) { recent in
-                        NavigationLink(value: SavedRouteTarget(regionID: app.region.id, recent: recent)) {
-                            HStack(spacing: 16) {
-                                RouteBadge(route: recent.route, entry: app.data.entry(recent.routeKey))
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(L10n.language.isChinese ? L10n.display(recent.destZh) : recent.destEn).font(.headline)
-                                    Text(L10n.language.isChinese ? L10n.display(recent.stopNameZh) : recent.stopNameEn)
-                                        .font(.subheadline).foregroundStyle(.secondary)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(spacing: 12) {
+                            ForEach(app.bookmarks.recentRoutes.prefix(12)) { recent in
+                                NavigationLink(value: SavedRouteTarget(regionID: app.region.id, recent: recent)) {
+                                    VStack(alignment: .leading, spacing: 10) {
+                                        RouteBadge(route: recent.route, entry: app.data.entry(recent.routeKey))
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(L10n.language.isChinese ? L10n.display(recent.destZh) : recent.destEn).font(.headline)
+                                            Text(L10n.language.isChinese ? L10n.display(recent.stopNameZh) : recent.stopNameEn)
+                                                .font(.subheadline).foregroundStyle(.secondary)
+                                        }
+                                    }.frame(width: 180, alignment: .leading).padding(16)
+                                    .background(DesignTokens.surface, in: RoundedRectangle(cornerRadius: 16))
                                 }
-                            }.padding(.vertical, 8)
-                        }
-                    }
+                            }
+                        }.buttonStyle(.plain)
+                    }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 }
             }
             if !app.bookmarks.favoriteRoutes.isEmpty {

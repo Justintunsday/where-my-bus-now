@@ -303,8 +303,8 @@ struct RouteResultRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            RouteBadge(route: entry.route, entry: entry)
-            VStack(alignment: .leading, spacing: 2) {
+            RouteBadge(route: entry.route, entry: entry).frame(minWidth: 62)
+            VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 4) {
                     Text("\(L10n.t("route.to")) \(entry.dest.name(language))")
                         .font(.body)
@@ -335,8 +335,10 @@ struct StopRowView: View {
     var distance: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(L10n.language.isChinese ? L10n.display(item.nameZh) : item.nameEn)
+        HStack(spacing: 12) {
+            Image(systemName: "mappin.circle.fill").font(.title2).foregroundStyle(DesignTokens.action)
+            Text(L10n.language.isChinese ? L10n.display(item.nameZh) : item.nameEn).font(.headline)
+            Spacer(minLength: 0)
             if let distance {
                 Text(distance)
                     .font(.caption)

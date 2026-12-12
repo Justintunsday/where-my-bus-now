@@ -42,7 +42,9 @@ struct ArrivalScreen: View {
             Section {
                 RouteDepartureBoard(entry: entry, target: target, session: session, realtimeAllowed: realtimeAllowed)
                     .listRowInsets(EdgeInsets(top: 14, leading: 16, bottom: 10, trailing: 16))
-                if realtimeAllowed {
+            }
+            if realtimeAllowed {
+                Section {
                     let actions = typeSize.isAccessibilitySize
                         ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
                         : AnyLayout(HStackLayout(spacing: 12))

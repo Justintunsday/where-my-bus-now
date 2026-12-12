@@ -16,7 +16,7 @@ struct HomeView: View {
         NavigationStack {
             List {
                 Section {
-                    HomeOverviewHeader(region: app.region, openSearch: openSearch, openNearby: openNearby)
+                    HomeOverviewHeader(region: app.region, openSearch: openSearch, openNearby: openNearby, openSaved: openSaved)
                         .listRowBackground(Color.clear).listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                 }
@@ -47,7 +47,7 @@ struct HomeView: View {
                     }
                 } else if app.activities.activeTargets.isEmpty {
                     Section {
-                        HomeEmptyBoarding(openSearch: openSearch).transitCardRow()
+                        HomeEmptyBoarding().transitCardRow()
                     }
                 }
                 if !app.bookmarks.favoriteRoutes.isEmpty {
@@ -63,12 +63,6 @@ struct HomeView: View {
                                     }
                                 }.padding(.vertical, 8)
                             }
-                        }
-                        if let openSaved {
-                            Button(action: openSaved) {
-                                Label(L10n.t("home.allSaved"), systemImage: "star").frame(minHeight: 44)
-                            }
-                            .accessibilityIdentifier("home.saved")
                         }
                     } header: {
                         TransitSectionHeading(title: L10n.t("favorites.routes"))
@@ -90,7 +84,7 @@ struct HomeView: View {
             .listStyle(.insetGrouped)
             .transitListSurface().transitReadableWidth()
             .navigationTitle(L10n.t("home.title"))
-            .transitRegionSubtitle()
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar { TransitAppToolbar() }
             .transitDestinations()
             .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: app.activities.activeTargets.map(\.id))
@@ -103,50 +97,57 @@ private struct HomeOverviewHeader: View {
     let region: TransitRegion
     let openSearch: () -> Void
     let openNearby: (() -> Void)?
+    let openSaved: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             TimelineView(.periodic(from: .now, by: 60)) { context in
-                Text(context.date, format: Date.FormatStyle(date: .complete, time: .omitted,
+                let date = context.date.formatted(Date.FormatStyle(date: .complete, time: .omitted,
                     locale: L10n.language.locale, timeZone: region.timeZone))
-                    .font(.subheadline).foregroundStyle(.secondary)
+                StationBanner(symbol: "bus.doubledecker.fill", title: region.localizedName, detail: date)
             }
             let layout = typeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                 : AnyLayout(HStackLayout(spacing: 12))
             layout {
-                Button(action: openSearch) {
-                    Label(L10n.t("tab.search"), systemImage: "magnifyingglass")
-                        .frame(maxWidth: .infinity)
-                }
-                .accessibilityIdentifier("home.search")
+                shortcut("tab.search", "magnifyingglass", action: openSearch)
+                    .accessibilityIdentifier("home.search")
                 if let openNearby {
-                    Button(action: openNearby) {
-                        Label(L10n.t("nearby.title"), systemImage: "location")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .accessibilityIdentifier("home.nearby")
+                    shortcut("nearby.title", "location.fill", action: openNearby)
+                        .accessibilityIdentifier("home.nearby")
+                }
+                if let openSaved {
+                    shortcut("tab.favorites", "bookmark.fill", action: openSaved)
+                        .accessibilityIdentifier("home.saved")
                 }
             }
-            .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.large)
+            .buttonStyle(.plain)
         }
         .padding(.vertical, 4)
+    }
+
+    private func shortcut(_ key: String, _ icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                Image(systemName: icon).font(.title3).foregroundStyle(DesignTokens.action)
+                Text(L10n.t(key)).font(.subheadline.bold()).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 76)
+            .background(DesignTokens.surface, in: RoundedRectangle(cornerRadius: 16))
+            .contentShape(Rectangle())
+        }
     }
 }
 
 private struct HomeEmptyBoarding: View {
-    let openSearch: () -> Void
-
     var body: some View {
-        ContentUnavailableView {
-            Label(L10n.t("home.empty.title"), systemImage: "pin.circle")
-        } description: {
-            Text(L10n.t("home.empty.message"))
-        } actions: {
-            Button(L10n.t("tab.search"), action: openSearch)
-                .buttonStyle(.borderedProminent).controlSize(.large).frame(minHeight: 44)
-                .tint(DesignTokens.action)
-                .foregroundStyle(RouteTheme.global.onAccent)
-        }
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: "pin.circle.fill").font(.largeTitle).foregroundStyle(DesignTokens.action)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L10n.t("home.empty.title")).font(.headline)
+                Text(L10n.t("home.empty.message")).font(.subheadline).foregroundStyle(.secondary)
+            }
+        }.padding(.vertical, 8)
     }
 }

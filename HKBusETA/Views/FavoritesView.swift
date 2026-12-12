@@ -21,13 +21,6 @@ struct FavoritesView: View {
     var body: some View {
         NavigationStack(path: $navigationPath) {
             List {
-                Section {
-                    kindPicker.frame(maxWidth: 480)
-                        .frame(maxWidth: .infinity)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                        .accessibilityIdentifier("saved.kind")
-                }
                 if showsStops ? stopSections.isEmpty : routeSections.isEmpty {
                     Section {
                         emptyState.listRowBackground(Color.clear)
@@ -42,7 +35,12 @@ struct FavoritesView: View {
             .background(DesignTokens.background)
             .transitReadableWidth()
             .navigationTitle(L10n.t("favorites.title"))
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                kindPicker.frame(maxWidth: 480).padding(.horizontal).padding(.vertical, 10)
+                    .frame(maxWidth: .infinity).background(.regularMaterial)
+                    .accessibilityIdentifier("saved.kind")
+            }
             .transitRegionSubtitle()
             .toolbar { TransitAppToolbar() }
             .toolbar {
