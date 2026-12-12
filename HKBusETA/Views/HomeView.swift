@@ -122,6 +122,7 @@ private struct HomeActions: View {
         return layout {
             Button(action: openSearch) {
                 Label(L10n.t("tab.search"), systemImage: "magnifyingglass")
+                    .foregroundStyle(RouteTheme.global.onAccent)
                     .frame(maxWidth: .infinity)
             }
             .transitPrimaryAction()
